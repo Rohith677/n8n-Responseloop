@@ -1,32 +1,34 @@
 {
+  "name": "WF-0 config",
   "nodes": [
     {
       "parameters": {
         "inputSource": "passthrough"
       },
-      "id": "80e4730e-fbba-4783-a877-0c59fe9543e3",
+      "id": "a52be3a6-07a7-4f13-8e5d-59860484aa26",
       "name": "Execute Workflow Trigger",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
-        0
+        -128,
+        -160
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Single source of truth for environment-specific config used across\n// workflows. To switch environments (dev/staging/prod),\n// edit BACKEND_BASE_URL here only — every workflow that calls this one\n// picks it up automatically, no need to hunt through node parameters.\nreturn [{\n  json: {\n    // BACKEND_BASE_URL: \"https://polychasial-semimythic-veta.ngrok-free.dev\"\n    BACKEND_BASE_URL: \"https://api.responseloop.com\"\n    // BACKEND_BASE_URL: \"https://api-dev.dynamicdataform.com\"\n  }\n}];"
+        "jsCode": "// Single source of truth for environment-specific config used across\n// workflows. To switch environments (dev/staging/prod),\n// edit BACKEND_BASE_URL here only — every workflow that calls this one\n// picks it up automatically, no need to hunt through node parameters.\nreturn [{\n  json: {\n    // BACKEND_BASE_URL: \"https://polychasial-semimythic-veta.ngrok-free.dev\"\n    // BACKEND_BASE_URL: \"https://api.responseloop.com\"\n    BACKEND_BASE_URL: \"https://api-dev.dynamicdataform.com\"\n  }\n}];"
       },
-      "id": "6cb8e01d-0642-4eec-a596-e7495a4e993c",
+      "id": "b087a3b9-159f-457a-bd3d-aa69c1487cf0",
       "name": "Return Config",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        0
+        96,
+        -160
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Execute Workflow Trigger": {
       "main": [
@@ -40,8 +42,16 @@
       ]
     }
   },
-  "pinData": {},
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9c0da965-f503-41b9-b8d6-79b109a33133",
   "meta": {
     "instanceId": "96f10b425b1561bd57e5c02b65a77db5d56e1653285455cd28a3571ec454bd10"
-  }
+  },
+  "nodeGroups": [],
+  "id": "NWbX45mcnzRVIKy1",
+  "tags": []
 }

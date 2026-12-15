@@ -1,39 +1,18 @@
 {
+  "name": "WF4 — Intent Handling",
   "nodes": [
     {
       "parameters": {
         "inputSource": "passthrough"
       },
-      "id": "5bd237f4-b4c9-473e-adc1-dfbc81797cc0",
+      "id": "dbd437c3-b890-401b-979d-f0496be0fd8a",
       "name": "Execute Workflow Trigger",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        30880,
-        -3168
+        -1216,
+        112
       ]
-    },
-    {
-      "parameters": {
-        "collection": "organization_intents",
-        "options": {},
-        "query": "={{ JSON.stringify({ businessPhoneNumber: '+'+$('Execute Workflow Trigger').first().json.display_phone_number }) }}"
-      },
-      "id": "dc6f8d11-a812-4607-9540-01fb8e5c9373",
-      "name": "Find Organization and intents",
-      "type": "n8n-nodes-base.mongoDb",
-      "typeVersion": 1.2,
-      "position": [
-        31312,
-        -3168
-      ],
-      "alwaysOutputData": true,
-      "credentials": {
-        "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "chat-bot-prod"
-        }
-      }
     },
     {
       "parameters": {
@@ -45,16 +24,6 @@
             "version": 3
           },
           "conditions": [
-            {
-              "id": "5a2a014b-53f4-48b6-8f75-67f27ab1041d",
-              "leftValue": "={{ $json.name }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "exists",
-                "singleValue": true
-              }
-            },
             {
               "id": "6ab68684-5d86-473e-b965-10d46131acde",
               "leftValue": "={{ $json.intents }}",
@@ -80,13 +49,13 @@
         },
         "options": {}
       },
-      "id": "d94907d2-daaf-4635-b52f-1fba360f8af3",
+      "id": "d484f331-0013-4daf-90c9-c7900193880e",
       "name": "Check Org and Intents",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        33040,
-        -3184
+        912,
+        96
       ]
     },
     {
@@ -109,13 +78,13 @@
         },
         "options": {}
       },
-      "id": "25499bf7-2722-4844-917b-54e4a6818b12",
+      "id": "1c3c7529-662b-40a5-b12a-030ab038f555",
       "name": "Return No Permissions",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        33264,
-        -2992
+        1136,
+        288
       ]
     },
     {
@@ -124,19 +93,19 @@
         "options": {},
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "cbcb53a9-0c3c-45dd-85ad-20418186da2a",
+      "id": "c6dfd460-b9e2-4144-a661-01a1b6d9b0c7",
       "name": "Fetch Intent Session",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        33264,
-        -3200
+        1136,
+        80
       ],
       "alwaysOutputData": true,
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -147,7 +116,7 @@
             "caseSensitive": true,
             "leftValue": "",
             "typeValidation": "strict",
-            "version": 3
+            "version": 2
           },
           "conditions": [
             {
@@ -174,26 +143,26 @@
         },
         "options": {}
       },
-      "id": "6f191c03-f4f3-4265-9b17-c83386b4e014",
+      "id": "40968cee-e509-499a-95a4-9b58fdce0b39",
       "name": "Has Active Session",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        33504,
-        -3200
+        1376,
+        80
       ]
     },
     {
       "parameters": {
         "jsCode": "const userMessage = $('Execute Workflow Trigger').first().json.userInput || \"\";\nconst userName = $('Execute Workflow Trigger').first().json.userName || \"there\";\nconst orgName = $('Resolve Org Intents').first()?.json?.name || \"us\";\nconst intents = $('Resolve Org Intents').first()?.json?.intents || [];\nconst doable = intents.filter((i) => i.action === \"get\" || i.action === \"create\").slice(0, 3);\nconst intentLines = doable.map((i) => `- id: \"${i.name}\" | description: \"${i.description}\"`).join(\"\\n\");\nconst prompt = `You are a message classifier.\\nDetermine if the message is a GREETING (hi/hello/hey/etc).\\nIf greeting: isWelcome=true, write welcome with user name \"${userName}\" and org \"${orgName}\", generate button titles (max 20 chars) per intent.\\nIf not: isWelcome=false, empty welcomeMessage and buttons.\\n\\nINTENTS:\\n${intentLines}\\n\\nUSER MESSAGE: \"${userMessage}\"\\n\\nJSON only:\\n{\"isWelcome\": bool, \"welcomeMessage\": \"string\", \"buttons\": [{\"id\": \"intent_name\", \"title\": \"max 20\"}]}`;\nreturn [{ json: { prompt } }];"
       },
-      "id": "22bf71d8-e289-45f7-81e9-5151836c0c38",
+      "id": "5f736bf0-215d-4fb3-a9a2-cd99e1ef660b",
       "name": "Build Welcome Check Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        33776,
-        -3184
+        1648,
+        96
       ]
     },
     {
@@ -217,13 +186,13 @@
         },
         "requestOptions": {}
       },
-      "id": "947e6f3b-1bb2-4ce9-8df6-cae367ffd630",
+      "id": "86c4da28-e2b2-49a4-a9cf-0f5a70a59554",
       "name": "Welcome Check LLM",
       "type": "n8n-nodes-base.openAi",
       "typeVersion": 1,
       "position": [
-        33984,
-        -3184
+        1856,
+        96
       ],
       "credentials": {
         "openAiApi": {
@@ -236,13 +205,13 @@
       "parameters": {
         "jsCode": "const raw = $input.first().json?.choices?.[0]?.message?.content || '';\nconst cleaned = raw.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\ntry { return [{ json: JSON.parse(cleaned) }]; } catch (e) { throw new Error('Parse fail: ' + e.message); }"
       },
-      "id": "89e80128-c5be-406c-b8a6-bfa5ded31370",
+      "id": "31116a2c-2ff7-402a-9443-6a7069e0737c",
       "name": "Parse Welcome Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34240,
-        -3184
+        2112,
+        96
       ]
     },
     {
@@ -270,13 +239,13 @@
         },
         "options": {}
       },
-      "id": "1a770ad7-e35d-47c7-a1ea-8e0e017ab1df",
+      "id": "3f73b046-b28f-4d6a-ab7a-7e051526cb17",
       "name": "Is Welcome",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        34448,
-        -3184
+        2320,
+        96
       ]
     },
     {
@@ -285,18 +254,18 @@
         "collection": "options_cache",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "dccd4c7d-651d-4b82-a5e8-8bc3963f4fb2",
+      "id": "995fa0e9-8fcd-453b-abb2-bdb225337d50",
       "name": "Cleanup Cache on Welcome",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        34672,
-        -3200
+        2544,
+        80
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -306,18 +275,18 @@
         "collection": "intent_sessions",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "81806d75-1c49-4a6d-ac08-3db1846a1b67",
+      "id": "45fc3cd9-34db-4ab3-b51d-4c606149e9f0",
       "name": "Cleanup Sessions on Welcome",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        34880,
-        -3200
+        2752,
+        80
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -325,22 +294,22 @@
       "parameters": {
         "jsCode": "const parsed = $('Parse Welcome Response').first()?.json || {};\nconst triggerData = $('Execute Workflow Trigger').first()?.json || {};\nconst phoneNumber = triggerData.phoneNumber;\nconst userName = triggerData.userName || \"there\";\n\nconst orgData = $('Resolve Org Intents').first()?.json || {};\nconst orgName = orgData.name || \"us\";\n\n// Resolve @name from the configured auth form's Name Field, looked up by phone\n// number — replaced with nothing if not configured or no match is found.\nconst authRecord = $('Fetch Auth Name Record').first()?.json || {};\nlet resolvedName = '';\nif (orgData.authNameField && authRecord[orgData.authNameField] !== undefined) {\n  const raw = authRecord[orgData.authNameField];\n  if (raw && typeof raw === 'object') {\n    resolvedName = Array.isArray(raw)\n      ? (raw[0]?.value || '')\n      : (raw.display || raw.value || '');\n  } else {\n    resolvedName = raw != null ? String(raw) : '';\n  }\n}\n\nlet dbWelcomeMsg = orgData.welcomeMessage || parsed.welcomeMessage || \"Welcome!\";\ndbWelcomeMsg = dbWelcomeMsg\n  .replace(/{userName}/gi, userName)\n  .replace(/{orgName}/gi, orgName)\n  .replace(/@name/gi, resolvedName);\n\nconst dbWelcomeImg = orgData.welcomeImage ? 'https://ddf.s3.ap-south-1.amazonaws.com/' + orgData.welcomeImage : null;\n\n// Compute button id/title directly from the configured intents — never\n// trust the LLM to invent or shorten these. The reply id carries the FULL\n// exact intent name (WhatsApp allows up to 256 chars there) so downstream\n// matching is always exact; only the visible title is ever shortened, and\n// only when the name genuinely exceeds WhatsApp's 20-char button limit —\n// cut at the last word boundary rather than mid-word.\nfunction truncateTitle(name, max = 20) {\n  if (name.length <= max) return name;\n  const cut = name.substring(0, max);\n  const lastSpace = cut.lastIndexOf(' ');\n  return lastSpace > 0 ? cut.substring(0, lastSpace) : cut;\n}\nconst doableIntents = (orgData.intents || []).filter(i => i.action === 'get' || i.action === 'create').slice(0, 3);\nconst buttons = doableIntents.map(i => ({ type: \"reply\", reply: { id: i.name, title: truncateTitle(i.name) } }));\n\nconst interactivePayload = {\n  messaging_product: \"whatsapp\",\n  to: phoneNumber,\n  type: \"interactive\",\n  interactive: {\n    type: \"button\",\n    body: { text: dbWelcomeMsg },\n    action: { buttons }\n  }\n};\n\nif (dbWelcomeImg) {\n  interactivePayload.interactive.header = {\n    type: \"image\",\n    image: { link: dbWelcomeImg }\n  };\n}\n\nreturn [{ json: { responseType: \"interactive\", message: dbWelcomeMsg, interactivePayload } }];"
       },
-      "id": "ed1bfd2b-8d8f-4762-9533-e1ba1704025d",
+      "id": "12d463fe-424e-4c86-940d-3f4c6a212928",
       "name": "Prepare Welcome Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35104,
-        -3200
+        2976,
+        80
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "cPlMPOYKAoXVgMOl",
+          "value": "1FfIpcjfIYXJGVJw",
           "mode": "id",
-          "cachedResultUrl": "/workflow/cPlMPOYKAoXVgMOl"
+          "cachedResultUrl": "/workflow/1FfIpcjfIYXJGVJw"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -443,39 +412,39 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "767374d7-001c-47e8-98e4-a5eb183580e4",
+      "id": "c5f76572-5b4c-421c-922b-77ffbce53f43",
       "name": "Log Welcome Token (Sub)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        35296,
-        -3200
+        3168,
+        80
       ]
     },
     {
       "parameters": {
         "jsCode": "return [{ json: $('Prepare Welcome Payload').first().json }];"
       },
-      "id": "dae14c25-f8be-4aa6-89a4-5364e4194782",
+      "id": "aa0c346c-4411-4b5c-93f6-46d018955df9",
       "name": "Return Welcome Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35520,
-        -3200
+        3392,
+        80
       ]
     },
     {
       "parameters": {
         "jsCode": "const userName = $(\"Execute Workflow Trigger\").first().json.userName || \"User\";\nconst orgName =\n  $('Resolve Org Intents').first()?.json?.name || \"Organization\";\nconst userMessage = $(\"Execute Workflow Trigger\").first().json.userInput || \"\";\nconst messageSource =\n  $(\"Execute Workflow Trigger\").first().json.messageSource || \"text\";\nconst mediaType = $(\"Execute Workflow Trigger\").first().json.mediaType || \"\";\nconst availableIntents =\n  $('Resolve Org Intents').first()?.json?.intents || [];\n\nlet alreadyCollectedSection = \"\";\nlet filteredIntents = availableIntents;\n\n// A fresh menu button tap always means \"start this intent over\" — never trust a\n// stale session's collected fields in that case, even if the session doc hasn't\n// been deleted from the DB yet by the time this node's output was captured.\nconst session = messageSource === 'button' ? null : $(\"Fetch Intent Session\").first().json;\nif (session && session.intentName) {\n  filteredIntents = availableIntents.filter(\n    (i) => i.name === session.intentName,\n  );\n  try {\n    const collected =\n      typeof session.collectedFields === \"string\"\n        ? JSON.parse(session.collectedFields)\n        : (session.collectedFields || {});\n    if (Object.keys(collected).length > 0) {\n      alreadyCollectedSection =\n        \"\\nALREADY COLLECTED FIELDS (CONFIRMED — carry forward as-is):\\n\" +\n        JSON.stringify(collected, null, 2) +\n        \"\\nDO NOT re-ask for any of these fields. Continue with the next uncollected parameter.\\n\";\n    }\n  } catch (e) {}\n}\n\nfunction buildParameterGuide(parameters) {\n  if (!parameters || parameters.length === 0) return \"  No parameters.\";\n  return parameters\n    .map((p) => {\n      if (p.type === \"repeat_section\")\n        return (\n          '  - PARAMETER_NAME=\"' +\n          p.name +\n          '\" | Type: repeat_section | THIS IS A MARKER — when all parameters above this are collected (or if there are none), immediately return action=\"enter_repeat\" with nextFieldName=\"' +\n          p.name +\n          '\". DO NOT collect a value for this field.'\n        );\n      let line =\n        '  - PARAMETER_NAME_COPY_EXACTLY=\"' +\n        p.name +\n        '\" | Type: ' +\n        p.type +\n        \" | resolvedBy: \" +\n        p.resolvedBy;\n      if (p.description) line += \" | Description: \" + p.description;\n      if (p.validationRule) line += \" | Validation Rule: \" + p.validationRule;\n      if (\n        p.type !== \"list_buttons\" &&\n        p.options &&\n        Array.isArray(p.options) &&\n        typeof p.options[0] === \"string\"\n      )\n        line += \" | Valid options: \" + p.options.join(\", \");\n      return line;\n    })\n    .join(\"\\n\");\n}\n\nconst intentSummary = filteredIntents\n  .map((intent) => {\n    const paramGuide = buildParameterGuide(intent.parameters);\n    return (\n      \"Intent name: \" +\n      intent.name +\n      \"\\nAction: \" +\n      intent.action +\n      \"\\nDescription: \" +\n      intent.description +\n      \"\\nParameters:\\n\" +\n      paramGuide +\n      \"\\nAdditionalInfo: \" +\n      JSON.stringify(intent.additionalInfo || {})\n    );\n  })\n  .join(\"\\n\\n---\\n\\n\");\n\nreturn [\n  {\n    json: {\n      prompt:\n        \"\\nUSER NAME: \" +\n        userName +\n        \"\\nORGANIZATION: \" +\n        orgName +\n        \"\\nMESSAGE SOURCE: \" +\n        messageSource +\n        (mediaType ? \"\\nMEDIA TYPE: \" + mediaType : \"\") +\n        \"\\nNEW USER MESSAGE: \" +\n        userMessage +\n        \"\\n\" +\n        alreadyCollectedSection +\n        \"\\nAVAILABLE INTENTS:\\n\" +\n        intentSummary +\n        \"\\n\",\n    },\n  },\n];"
       },
-      "id": "1c375855-e02b-4ead-b760-1f4445075219",
+      "id": "742c6f54-29df-4f4d-af89-92f14672c8c1",
       "name": "Prepare Agent Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        33552,
-        -2688
+        1424,
+        592
       ]
     },
     {
@@ -486,13 +455,13 @@
           "systemMessage": "=You are a conversational AI agent handling a WhatsApp support conversation.\n\nYOUR TASK:\nAnalyze the NEW USER MESSAGE and the CONVERSATION HISTORY, then return a JSON response based ONLY on the dynamically provided AVAILABLE INTENTS.\n\n---\n\nSTEP 1 - CLASSIFY THE MESSAGE:\nA) CONVERSATION CONTINUATION (thanks, ok, great, no, that is all, bye, goodbye) -> action = \"ask_user\", intent = null, nextFieldType = \"text\", nextFieldName = null\nB) ASKING FOR OPTIONS (what can you do, help, menu) -> action = \"ask_user\", intent = null\nC) OUT OF CONTEXT -> action = \"ask_user\", intent = null\nD) POTENTIAL INTENT MESSAGE -> continue to STEP 2.\n\nSTEP 2 - RECOVER STATE FROM HISTORY (CRITICAL):\nScan conversation history for most recent AI JSON response. Extract collectedData.fields. Carry forward unchanged.\nIf ALREADY COLLECTED FIELDS section exists in prompt, merge those too — they are confirmed.\n\nSTEP 3 - MATCH INTENT:\nCompare user message to each intent description to find the best matching intent.\nCRITICAL: The \"intent\" field in your JSON response MUST be copied EXACTLY, character-for-character, from that intent's \"Intent name:\" line above (same casing, spacing, punctuation). NEVER paraphrase, shorten, translate, slugify, or reformat it.\n- action = \"create\" -> process parameters\n- action = \"get\" -> execute unless has resolvedBy=\"user\" params\n\nSTEP 3.5 - STRICT PARAMETER SCOPING: Once matched, ONLY use parameters from THAT intent.\n\nSTEP 3.6 - CHECK MESSAGE SOURCE (CRITICAL — BUTTON OVERRIDE RULE):\n- \"text\" = User typed manually. Real content. Use for parameter extraction.\n- \"button\" = User tapped a menu button. This is INTENT SELECTION ONLY, NOT content.\n  WHEN messageSource = \"button\":\n    - The button title is ONLY used to match the intent name. It contains ZERO parameter data.\n    - ALL resolvedBy=\"auto\" parameters = MISSING. You MUST ask the user. Do NOT auto-generate.\n    - ALL resolvedBy=\"user\" parameters = MISSING. You MUST ask the user.\n    - ONLY resolvedBy=\"infer\" parameters can be resolved silently.\n    - Do NOT extract or generate any parameter values from the button title text.\n- \"list_reply\" = User selected option ID. Store as flat string.\n- \"media\" = User sent an image, video, or document. The user message contains the media ID; the MEDIA TYPE line above (if present) tells you the actual kind: \"image\", \"video\", or \"document\". Before accepting it as the value for a \"file\" type parameter, compare MEDIA TYPE against that parameter's Validation Rule (if any). If MEDIA TYPE violates the Validation Rule (e.g. the rule requires a photo but MEDIA TYPE is \"video\"), you MUST NOT use the media ID as the value — instead return action=\"ask_user\" for that SAME parameter (nextFieldType=\"text\", nextFieldName=that parameter's name), with a message explaining why it was rejected and asking the user to resend in the required format. Otherwise, extract the media ID and use it as the value for the \"file\" type parameter. Do NOT use this media ID for \"text\" or \"name\" parameters.\n\nSTEP 4 - PROCESS PARAMETERS (in order):\ntype = \"repeat_section\": CRITICAL MARKER. If all params BEFORE it are collected (or if it is the first param), you MUST immediately return action=\"enter_repeat\", nextFieldType=\"repeat_section\", nextFieldName=section name. DO NOT output action=\"ask_user\". DO NOT ask for params that come AFTER it. STOP execution and return enter_repeat immediately.\ntype = \"slot\": CRITICAL — when this is the parameter you are asking for, you MUST set nextFieldType=\"slot\" (NEVER \"text\") and nextFieldName=that parameter's exact name. This triggers the date/time picker popup — sending it as plain text breaks the booking flow. Only switch away from nextFieldType=\"slot\" once a valid date+time has actually been collected for this parameter.\nresolvedBy = \"user\": ask if missing. list_buttons/slot = store ID as flat string.\nresolvedBy = \"auto\": read description. If messageSource was \"button\", this is MISSING — ask user.\nresolvedBy = \"infer\": always resolve silently.\n\nSTEP 5 - ORDERING: You MUST ask for missing parameters STRICTLY in the exact top-to-bottom order they appear. If you hit a \"repeat_section\" before a \"text\" field, you MUST enter the repeat_section first! Never skip a repeat_section to ask for a text field below it.\n\nSTEP 6 - BUILD COLLECTED DATA: Never include repeat_section in fields. On execute: copy additionalInfo.\nIf ALREADY COLLECTED FIELDS exists, include all of them unchanged.\n\nReturn valid JSON only. No markdown. No code fences.\n{ \"action\": \"ask_user | execute | enter_repeat\", \"intent\": \"EXACT_intent_name_copied_from_AVAILABLE_INTENTS_or_null\", \"message\": \"message to send to user\", \"nextFieldType\": \"text | list_buttons | options | repeat_section | slot | null\", \"nextFieldName\": \"parameter_name_or_null\", \"collectedData\": { \"fields\": {}, \"additionalInfo\": {} }, \"readyForExecution\": true_or_false }"
         }
       },
-      "id": "8ad624f7-d0fc-46e0-8160-e678da410fd4",
+      "id": "d557c841-f224-443a-9937-c3c352e56684",
       "name": "Support AI Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3,
       "position": [
-        33856,
-        -2688
+        1728,
+        592
       ]
     },
     {
@@ -507,13 +476,13 @@
           "temperature": 0.3
         }
       },
-      "id": "9b8c7015-ea61-4c64-b5e5-a122c8e9a620",
+      "id": "2e837baf-65c8-4e34-9b4f-772306a6614e",
       "name": "OpenAI Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        33856,
-        -2432
+        1728,
+        848
       ],
       "credentials": {
         "openAiApi": {
@@ -528,13 +497,13 @@
         "sessionKey": "={{ $('Execute Workflow Trigger').first().json.userId }}",
         "databaseName": "chat-bot"
       },
-      "id": "953fe8d1-5355-46a5-9bee-380f828838fe",
+      "id": "8f339506-133e-4f37-bf9f-7784e9248bfe",
       "name": "MongoDB Chat Memory",
       "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
       "typeVersion": 1,
       "position": [
-        33952,
-        -2256
+        1824,
+        1024
       ],
       "credentials": {
         "mongoDb": {
@@ -547,26 +516,26 @@
       "parameters": {
         "jsCode": "const raw = $input.first().json.output;\nconst cleaned = raw.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\ntry { return [{ json: JSON.parse(cleaned) }]; } catch (e) { throw new Error('Parse fail: ' + e.message + ' | ' + raw); }"
       },
-      "id": "b187204c-f2b4-43d1-946b-ac08a289508f",
+      "id": "5f6b099d-83b6-4b3b-b7da-4c7f6b371b9d",
       "name": "Parse Agent Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34304,
-        -2688
+        2176,
+        592
       ]
     },
     {
       "parameters": {
-        "jsCode": "const parsed = $input.first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst trigger = $(\"Execute Workflow Trigger\").first().json;\n\n// FORCIBLE INTENT NAME FIX: the model is instructed to copy the intent name\n// exactly, but guard against minor deviations (case, stray whitespace) so a\n// near-miss never silently breaks intent lookups downstream.\nif (parsed.intent) {\n  const exactMatch = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  if (!exactMatch) {\n    const fuzzyMatch = (orgDoc.intents || []).find(\n      i => i.name.trim().toLowerCase() === String(parsed.intent).trim().toLowerCase()\n    );\n    if (fuzzyMatch) parsed.intent = fuzzyMatch.name;\n  }\n}\n\n// FORCIBLE SLOT FIX\nif (parsed.collectedData && parsed.collectedData.fields) {\n  for (const key of Object.keys(parsed.collectedData.fields)) {\n    const val = parsed.collectedData.fields[key];\n    if (typeof val === 'string' && val.startsWith('__date__')) {\n      parsed.collectedData.additionalInfo = parsed.collectedData.additionalInfo || {};\n      parsed.collectedData.additionalInfo.selectedDate = val;\n      delete parsed.collectedData.fields[key];\n      \n      parsed.action = 'ask_user';\n      parsed.nextFieldName = key;\n      parsed.nextFieldType = 'slot';\n      parsed.readyForExecution = false;\n      parsed.message = \"Please select a time slot for the chosen date.\";\n    } else if (typeof val === 'string' && val === '__change_date__') {\n      if (parsed.collectedData.additionalInfo) delete parsed.collectedData.additionalInfo.selectedDate;\n      delete parsed.collectedData.fields[key];\n      \n      parsed.action = 'ask_user';\n      parsed.nextFieldName = key;\n      parsed.nextFieldType = 'slot';\n      parsed.readyForExecution = false;\n      parsed.message = \"Please select a different date.\";\n    }\n  }\n}\n\n// FORCIBLE SLOT FIX SAFETY NET: the AI agent is instructed to copy a raw\n// \"__date__...\" list-reply id verbatim into collectedData.fields, but if it\n// fails to do so (drops the prefix, rewords it, or misassigns the field) the\n// fix above never fires and the slot API gets called without selectedDate,\n// showing the date list again instead of times. Derive it directly from the\n// raw incoming WhatsApp reply instead, which is always reliable.\nif (!parsed.collectedData?.additionalInfo?.selectedDate) {\n  const rawInput = trigger.userInput || '';\n  if (trigger.messageSource === 'list_reply' && rawInput.startsWith('__date__')) {\n    const intent = (orgDoc.intents || []).find(i => i.name === parsed.intent)\n      || (orgDoc.intents || []).find(i => (i.parameters || []).some(p => p.type === 'slot'));\n    const slotParam = intent?.parameters?.find(p => p.type === 'slot');\n    if (slotParam) {\n      parsed.intent = parsed.intent || intent.name;\n      parsed.collectedData = parsed.collectedData || { fields: {}, additionalInfo: {} };\n      parsed.collectedData.fields = parsed.collectedData.fields || {};\n      parsed.collectedData.additionalInfo = parsed.collectedData.additionalInfo || {};\n      parsed.collectedData.additionalInfo.selectedDate = rawInput;\n      delete parsed.collectedData.fields[slotParam.name];\n\n      parsed.action = 'ask_user';\n      parsed.nextFieldName = slotParam.name;\n      parsed.nextFieldType = 'slot';\n      parsed.readyForExecution = false;\n      parsed.message = \"Please select a time slot for the chosen date.\";\n    }\n  }\n}\n\n// FORCIBLE SLOT TIME FIX: when the user picks a TIME slot, the list-reply id is a\n// JSON blob {date,time,endTime,display,quantity,available} that must be stored\n// verbatim as the slot field's value. The model sometimes \"helpfully\" reformats\n// this into a plain ISO datetime string instead, silently dropping endTime/\n// display/quantity/available. Derive the field value directly from the raw\n// incoming WhatsApp reply instead, which is always reliable.\nif (trigger.messageSource === 'list_reply') {\n  const rawTimeInput = trigger.userInput || '';\n  if (rawTimeInput.startsWith('{') && rawTimeInput.endsWith('}')) {\n    let timeSlotData = null;\n    try { timeSlotData = JSON.parse(rawTimeInput); } catch (e) {}\n    if (timeSlotData && timeSlotData.date && timeSlotData.time) {\n      const timeIntent = (orgDoc.intents || []).find(i => i.name === parsed.intent)\n        || (orgDoc.intents || []).find(i => (i.parameters || []).some(p => p.type === 'slot'));\n      const timeSlotParam = timeIntent?.parameters?.find(p => p.type === 'slot');\n      if (timeSlotParam) {\n        parsed.intent = parsed.intent || timeIntent.name;\n        parsed.collectedData = parsed.collectedData || { fields: {}, additionalInfo: {} };\n        parsed.collectedData.fields = parsed.collectedData.fields || {};\n        parsed.collectedData.fields[timeSlotParam.name] = timeSlotData;\n      }\n    }\n  }\n}\n\n// FORCIBLE PARAMETER ORDER FIX: STEP 5 tells the model to ask for missing\n// parameters strictly in top-to-bottom order, but nothing enforces that in\n// code — a model that skips ahead to a later parameter is never caught.\n// Compute the true next unanswered parameter ourselves (first one, in\n// configured order, that isn't resolvedBy=\"infer\" and has no collected\n// value yet) and correct nextFieldName/nextFieldType if the model picked a\n// different one. Slot fields mid-flow (date picked, time not yet) are\n// unaffected: the field only counts as \"collected\" once its full value is\n// stored, so the slot-specific fixes above keep steering the same field\n// here too — this only fires on a genuine ordering mismatch.\nif (parsed.action === 'ask_user' && parsed.intent) {\n  // FORCIBLE INTENT LOCK: once a session is actively collecting fields for one\n  // intent, never let a mid-flow model drift to a different intent silently\n  // (e.g. stale chat history nudging it toward another intent's fields) — this\n  // was the cause of intent-2 questions (like \"color\") appearing right after\n  // intent-1's fields were answered. A fresh menu button tap still starts over.\n  let lockSession = null;\n  try { lockSession = $(\"Fetch Intent Session\").first().json; } catch (e) {}\n  if (lockSession && lockSession.intentName && trigger.messageSource !== 'button' && lockSession.intentName !== parsed.intent) {\n    parsed.intent = lockSession.intentName;\n  }\n\n  const orderIntent = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  if (orderIntent) {\n    let mergedFields = { ...(parsed.collectedData?.fields || {}) };\n    try {\n      const session = lockSession || $(\"Fetch Intent Session\").first().json;\n      if (session && session.collectedFields) {\n        const sessionFields = typeof session.collectedFields === 'string'\n          ? JSON.parse(session.collectedFields) : session.collectedFields;\n        for (const [k, v] of Object.entries(sessionFields)) {\n          if (Array.isArray(v) || !mergedFields[k]) mergedFields[k] = v;\n        }\n      }\n    } catch (e) {}\n\n    const isCollected = (p) => {\n      const val = mergedFields[p.name];\n      if (p.type === 'repeat_section') return Array.isArray(val) && val.length > 0;\n      return val !== undefined && val !== null && val !== '';\n    };\n\n    const trueNextParam = (orderIntent.parameters || []).find(p => p.resolvedBy !== 'infer' && !isCollected(p));\n\n    if (trueNextParam) {\n      if (trueNextParam.name !== parsed.nextFieldName) {\n        parsed.nextFieldName = trueNextParam.name;\n        parsed.nextFieldType = trueNextParam.type;\n      }\n    } else {\n      // FORCIBLE EXECUTION FIX: every user-facing parameter is already collected\n      // (this turn's response merged with carried-forward session/history data),\n      // but the model still returned action=\"ask_user\" — this happens most often\n      // right after accepting a file/media upload, where it produces a closing\n      // remark instead of recognizing the form is actually complete. Force the\n      // correct action so the record still gets created instead of the\n      // conversation silently dead-ending with no execute ever firing.\n      parsed.action = 'execute';\n      parsed.readyForExecution = true;\n      parsed.collectedData = parsed.collectedData || {};\n      parsed.collectedData.fields = mergedFields;\n      parsed.nextFieldName = null;\n    }\n  }\n}\n\n// FORCIBLE QUESTION TEXT FIX: when asking the user for a simple text parameter,\n// use the exact configured description verbatim instead of letting the model\n// paraphrase it. Deliberately scoped to type=\"text\" only — slot/list_buttons/\n// options/repeat_section descriptions are instructions to the AI on how to\n// run a multi-step flow, not literal user-facing text, so those must stay\n// dynamically composed.\nif (parsed.action === 'ask_user' && parsed.intent && parsed.nextFieldName) {\n  const askIntent = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  const askParam = askIntent?.parameters?.find(p => p.name === parsed.nextFieldName);\n  if (askParam && askParam.type === 'text' && askParam.description) {\n    parsed.message = askParam.description;\n  }\n}\n\nif (parsed.intent && parsed.nextFieldName) {\n  const intent = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  if (intent) {\n    const param = (intent.parameters || []).find(p => p.name === parsed.nextFieldName);\n\n    // FORCIBLE TYPE GUARD: the model sometimes misclassifies a \"slot\" parameter as a\n    // repeat_section (or plain text) marker. A slot field must always resolve to\n    // nextFieldType=\"slot\" with action=\"ask_user\" so the date/time picker fires,\n    // regardless of what the LLM decided — this takes priority over the\n    // repeat_section override below.\n    if (param && param.type === 'slot' && (parsed.nextFieldType !== 'slot' || parsed.action === 'enter_repeat')) {\n      return [{ json: { ...parsed, action: 'ask_user', nextFieldType: 'slot' } }];\n    }\n\n    if (param && param.type === 'repeat_section') {\n      return [{ json: { ...parsed, action: 'enter_repeat', nextFieldType: 'repeat_section',\n        collectedData: { fields: Object.fromEntries(Object.entries(parsed.collectedData?.fields || {}).filter(([k]) => k !== parsed.nextFieldName)),\n          additionalInfo: parsed.collectedData?.additionalInfo || {} } } }];\n    }\n  }\n}\nreturn [{ json: parsed }];\n"
+        "jsCode": "const parsed = $input.first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst trigger = $(\"Execute Workflow Trigger\").first().json;\n\n// FORCIBLE INTENT NAME FIX: the model is instructed to copy the intent name\n// exactly, but guard against minor deviations (case, stray whitespace) so a\n// near-miss never silently breaks intent lookups downstream.\nif (parsed.intent) {\n  const exactMatch = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  if (!exactMatch) {\n    const fuzzyMatch = (orgDoc.intents || []).find(\n      i => i.name.trim().toLowerCase() === String(parsed.intent).trim().toLowerCase()\n    );\n    if (fuzzyMatch) parsed.intent = fuzzyMatch.name;\n  }\n}\n\n// FORCIBLE SLOT FIX\nif (parsed.collectedData && parsed.collectedData.fields) {\n  for (const key of Object.keys(parsed.collectedData.fields)) {\n    const val = parsed.collectedData.fields[key];\n    if (typeof val === 'string' && val.startsWith('__date__')) {\n      parsed.collectedData.additionalInfo = parsed.collectedData.additionalInfo || {};\n      parsed.collectedData.additionalInfo.selectedDate = val;\n      delete parsed.collectedData.fields[key];\n      \n      parsed.action = 'ask_user';\n      parsed.nextFieldName = key;\n      parsed.nextFieldType = 'slot';\n      parsed.readyForExecution = false;\n      parsed.message = \"Please select a time slot for the chosen date.\";\n    } else if (typeof val === 'string' && val === '__change_date__') {\n      if (parsed.collectedData.additionalInfo) delete parsed.collectedData.additionalInfo.selectedDate;\n      delete parsed.collectedData.fields[key];\n      \n      parsed.action = 'ask_user';\n      parsed.nextFieldName = key;\n      parsed.nextFieldType = 'slot';\n      parsed.readyForExecution = false;\n      parsed.message = \"Please select a different date.\";\n    }\n  }\n}\n\n// FORCIBLE SLOT FIX SAFETY NET: the AI agent is instructed to copy a raw\n// \"__date__...\" list-reply id verbatim into collectedData.fields, but if it\n// fails to do so (drops the prefix, rewords it, or misassigns the field) the\n// fix above never fires and the slot API gets called without selectedDate,\n// showing the date list again instead of times. Derive it directly from the\n// raw incoming WhatsApp reply instead, which is always reliable.\nif (!parsed.collectedData?.additionalInfo?.selectedDate) {\n  const rawInput = trigger.userInput || '';\n  if (trigger.messageSource === 'list_reply' && rawInput.startsWith('__date__')) {\n    const intent = (orgDoc.intents || []).find(i => i.name === parsed.intent)\n      || (orgDoc.intents || []).find(i => (i.parameters || []).some(p => p.type === 'slot'));\n    const slotParam = intent?.parameters?.find(p => p.type === 'slot');\n    if (slotParam) {\n      parsed.intent = parsed.intent || intent.name;\n      parsed.collectedData = parsed.collectedData || { fields: {}, additionalInfo: {} };\n      parsed.collectedData.fields = parsed.collectedData.fields || {};\n      parsed.collectedData.additionalInfo = parsed.collectedData.additionalInfo || {};\n      parsed.collectedData.additionalInfo.selectedDate = rawInput;\n      delete parsed.collectedData.fields[slotParam.name];\n\n      parsed.action = 'ask_user';\n      parsed.nextFieldName = slotParam.name;\n      parsed.nextFieldType = 'slot';\n      parsed.readyForExecution = false;\n      parsed.message = \"Please select a time slot for the chosen date.\";\n    }\n  }\n}\n\n// FORCIBLE SLOT TIME FIX: when the user picks a TIME slot, the list-reply id is a\n// JSON blob {date,time,endTime,display,quantity,available} that must be stored\n// verbatim as the slot field's value. The model sometimes \"helpfully\" reformats\n// this into a plain ISO datetime string instead, silently dropping endTime/\n// display/quantity/available. Derive the field value directly from the raw\n// incoming WhatsApp reply instead, which is always reliable.\nif (trigger.messageSource === 'list_reply') {\n  const rawTimeInput = trigger.userInput || '';\n  if (rawTimeInput.startsWith('{') && rawTimeInput.endsWith('}')) {\n    let timeSlotData = null;\n    try { timeSlotData = JSON.parse(rawTimeInput); } catch (e) {}\n    if (timeSlotData && timeSlotData.date && timeSlotData.time) {\n      const timeIntent = (orgDoc.intents || []).find(i => i.name === parsed.intent)\n        || (orgDoc.intents || []).find(i => (i.parameters || []).some(p => p.type === 'slot'));\n      const timeSlotParam = timeIntent?.parameters?.find(p => p.type === 'slot');\n      if (timeSlotParam) {\n        parsed.intent = parsed.intent || timeIntent.name;\n        parsed.collectedData = parsed.collectedData || { fields: {}, additionalInfo: {} };\n        parsed.collectedData.fields = parsed.collectedData.fields || {};\n        parsed.collectedData.fields[timeSlotParam.name] = timeSlotData;\n      }\n    }\n  }\n}\n\n// FORCIBLE PARAMETER ORDER FIX: STEP 5 tells the model to ask for missing\n// parameters strictly in top-to-bottom order, but nothing enforces that in\n// code — a model that skips ahead to a later parameter is never caught.\n// Compute the true next unanswered parameter ourselves (first one, in\n// configured order, that isn't resolvedBy=\"infer\" and has no collected\n// value yet) and correct nextFieldName/nextFieldType if the model picked a\n// different one. Slot fields mid-flow (date picked, time not yet) are\n// unaffected: the field only counts as \"collected\" once its full value is\n// stored, so the slot-specific fixes above keep steering the same field\n// here too — this only fires on a genuine ordering mismatch.\nif (parsed.action === 'ask_user' && parsed.intent) {\n  const orderIntent = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  if (orderIntent) {\n    let mergedFields = { ...(parsed.collectedData?.fields || {}) };\n    try {\n      const session = $(\"Fetch Intent Session\").first().json;\n      if (session && session.collectedFields) {\n        const sessionFields = typeof session.collectedFields === 'string'\n          ? JSON.parse(session.collectedFields) : session.collectedFields;\n        for (const [k, v] of Object.entries(sessionFields)) {\n          if (Array.isArray(v) || !mergedFields[k]) mergedFields[k] = v;\n        }\n      }\n    } catch (e) {}\n\n    const isCollected = (p) => {\n      const val = mergedFields[p.name];\n      if (p.type === 'repeat_section') return Array.isArray(val) && val.length > 0;\n      return val !== undefined && val !== null && val !== '';\n    };\n\n    const trueNextParam = (orderIntent.parameters || []).find(p => p.resolvedBy !== 'infer' && !isCollected(p));\n\n    if (trueNextParam) {\n      if (trueNextParam.name !== parsed.nextFieldName) {\n        parsed.nextFieldName = trueNextParam.name;\n        parsed.nextFieldType = trueNextParam.type;\n      }\n    } else {\n      // FORCIBLE EXECUTION FIX: every user-facing parameter is already collected\n      // (this turn's response merged with carried-forward session/history data),\n      // but the model still returned action=\"ask_user\" — this happens most often\n      // right after accepting a file/media upload, where it produces a closing\n      // remark instead of recognizing the form is actually complete. Force the\n      // correct action so the record still gets created instead of the\n      // conversation silently dead-ending with no execute ever firing.\n      parsed.action = 'execute';\n      parsed.readyForExecution = true;\n      parsed.collectedData = parsed.collectedData || {};\n      parsed.collectedData.fields = mergedFields;\n      parsed.nextFieldName = null;\n    }\n  }\n}\n\n// FORCIBLE QUESTION TEXT FIX: when asking the user for a simple text parameter,\n// use the exact configured description verbatim instead of letting the model\n// paraphrase it. Deliberately scoped to type=\"text\" only — slot/list_buttons/\n// options/repeat_section descriptions are instructions to the AI on how to\n// run a multi-step flow, not literal user-facing text, so those must stay\n// dynamically composed.\nif (parsed.action === 'ask_user' && parsed.intent && parsed.nextFieldName) {\n  const askIntent = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  const askParam = askIntent?.parameters?.find(p => p.name === parsed.nextFieldName);\n  if (askParam && askParam.type === 'text' && askParam.description) {\n    parsed.message = askParam.description;\n  }\n  // FORCIBLE SLOT DATE PROMPT: at the date-selection step the model tends to\n  // invent its own numbered list of dates in the message body (often wrong /\n  // hallucinated). The real dates come from the slot availability API as the\n  // interactive list, so the body text must be a fixed, neutral prompt.\n  if (askParam && askParam.type === 'slot' && !parsed.collectedData?.additionalInfo?.selectedDate) {\n    parsed.message = 'Please choose a date';\n  }\n}\n\nif (parsed.intent && parsed.nextFieldName) {\n  const intent = (orgDoc.intents || []).find(i => i.name === parsed.intent);\n  if (intent) {\n    const param = (intent.parameters || []).find(p => p.name === parsed.nextFieldName);\n\n    // FORCIBLE TYPE GUARD: the model sometimes misclassifies a \"slot\" parameter as a\n    // repeat_section (or plain text) marker. A slot field must always resolve to\n    // nextFieldType=\"slot\" with action=\"ask_user\" so the date/time picker fires,\n    // regardless of what the LLM decided — this takes priority over the\n    // repeat_section override below.\n    if (param && param.type === 'slot' && (parsed.nextFieldType !== 'slot' || parsed.action === 'enter_repeat')) {\n      return [{ json: { ...parsed, action: 'ask_user', nextFieldType: 'slot' } }];\n    }\n\n    if (param && param.type === 'repeat_section') {\n      return [{ json: { ...parsed, action: 'enter_repeat', nextFieldType: 'repeat_section',\n        collectedData: { fields: Object.fromEntries(Object.entries(parsed.collectedData?.fields || {}).filter(([k]) => k !== parsed.nextFieldName)),\n          additionalInfo: parsed.collectedData?.additionalInfo || {} } } }];\n    }\n  }\n}\nreturn [{ json: parsed }];\n"
       },
-      "id": "1971ae23-a987-4fc8-95b3-9da1c7d1a5c2",
+      "id": "96296a5e-216c-48e7-a6ea-b1e059f8c1b0",
       "name": "Override Repeat Detection",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34528,
-        -2688
+        2400,
+        592
       ]
     },
     {
@@ -651,13 +620,13 @@
           "fallbackOutput": 2
         }
       },
-      "id": "80b8975b-1692-4b4c-88c1-fbd81f9abc8e",
+      "id": "3536a7a8-145d-484c-850c-60c370b66a70",
       "name": "Action Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.3,
       "position": [
-        34752,
-        -2704
+        2624,
+        576
       ]
     },
     {
@@ -666,18 +635,18 @@
         "collection": "options_cache",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "da997215-3626-40f8-9c2b-08067eff6365",
+      "id": "4b324b3c-8e63-4ed6-b8d9-3fb0901017f7",
       "name": "Cleanup Cache",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        34960,
-        -2976
+        2832,
+        304
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -687,32 +656,32 @@
         "collection": "intent_sessions",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "16d30ca3-aa67-486c-bc4c-ef9d836c9c74",
+      "id": "68601f94-4013-4c11-a001-7bb8f7fc01ee",
       "name": "Cleanup Intent Session",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        35184,
-        -2976
+        3056,
+        304
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const ai = $(\"Override Repeat Detection\").first().json;\nconst intents = $('Resolve Org Intents').first().json.intents;\nconst mi = intents.find((i) => i.name === ai.intent) || {};\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst triggerData = $(\"Execute Workflow Trigger\").first().json;\n\n// Start with AI's collected fields\nlet fields = JSON.parse(JSON.stringify(ai.collectedData?.fields || {}));\n\n// Merge session's collectedFields (has repeat array) if session exists\ntry {\n  const session = $(\"Fetch Intent Session\").first().json;\n  if (session && session.collectedFields) {\n    const sessionFields =\n      typeof session.collectedFields === \"string\"\n        ? JSON.parse(session.collectedFields)\n        : session.collectedFields;\n    // Session fields take priority for arrays (repeat data)\n    // AI fields take priority for strings (post-repeat data)\n    for (const [key, value] of Object.entries(sessionFields)) {\n      if (Array.isArray(value) || !fields[key]) {\n        fields[key] = value;\n      }\n    }\n  }\n} catch (e) {}\n\nreturn [\n  {\n    json: {\n      intent: ai.intent,\n      params: {\n        fields,\n        additionalInfo: mi.additionalInfo || {},\n        userId: triggerData.userId,\n        parentOrganizationId: orgDoc.parentOrganizationId,\n        responseFields: mi.responseFields || [],\n      },\n    },\n  },\n];\n"
+        "jsCode": "const ai = $(\"Override Repeat Detection\").first().json;\nconst intents = $('Resolve Org Intents').first().json.intents;\nconst mi = intents.find((i) => i.name === ai.intent) || {};\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst triggerData = $(\"Execute Workflow Trigger\").first().json;\n\n// Start with AI's collected fields\nlet fields = JSON.parse(JSON.stringify(ai.collectedData?.fields || {}));\n\n// Merge session's collectedFields (has repeat array) if session exists\ntry {\n  const session = $(\"Fetch Intent Session\").first().json;\n  if (session && session.collectedFields) {\n    const sessionFields =\n      typeof session.collectedFields === \"string\"\n        ? JSON.parse(session.collectedFields)\n        : session.collectedFields;\n    // Session fields take priority for arrays (repeat data)\n    // AI fields take priority for strings (post-repeat data)\n    for (const [key, value] of Object.entries(sessionFields)) {\n      if (Array.isArray(value) || !fields[key]) {\n        fields[key] = value;\n      }\n    }\n  }\n} catch (e) {}\n\nreturn [\n  {\n    json: {\n      intent: ai.intent,\n      params: {\n        fields,\n        additionalInfo: mi.additionalInfo || {},\n        userId: triggerData.userId,\n        parentOrganizationId: orgDoc.organizationId,\n        responseFields: mi.responseFields || [],\n      },\n    },\n  },\n];\n"
       },
-      "id": "a41f0372-9753-4879-9bf3-628527f01f59",
+      "id": "81d3a680-93ad-4f6d-83cb-93342e3cf28c",
       "name": "Prepare Webhook Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35408,
-        -2976
+        3280,
+        304
       ]
     },
     {
@@ -726,13 +695,13 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {}
       },
-      "id": "a099c35e-2534-49b4-8cd6-8ee47bf32bb4",
+      "id": "c58550d1-1111-4613-9f2a-83ba1532e6b1",
       "name": "Call Webhook",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        35632,
-        -2976
+        3504,
+        304
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -745,26 +714,26 @@
       "parameters": {
         "jsCode": "const wd = $('Call Webhook').first().json;\nconst ai = $('Override Repeat Detection').first().json;\nconst mi = ($('Resolve Org Intents').first().json.intents||[]).find(i=>i.name===ai.intent)||{};\nconst rg = mi.response||null;\n\n// Build the reply directly from real data — no LLM formatting step, so the\n// configured response text and record data always come through exactly as\n// stored, with zero risk of paraphrasing, omission, or invented text.\nconst hasData = Array.isArray(wd.resolvedData)\n  ? wd.resolvedData.length > 0\n  : (wd.resolvedData !== undefined && wd.resolvedData !== null && wd.resolvedData !== '');\n\nlet finalMessage;\nif (hasData) {\n  const dataLines = Array.isArray(wd.resolvedData) ? wd.resolvedData.join('\\n\\n') : String(wd.resolvedData);\n  finalMessage = [rg, dataLines].filter(Boolean).join('\\n\\n');\n} else {\n  // No data to show (e.g. \"No records found.\") — that message IS meant for the user.\n  finalMessage = wd.message || 'Done.';\n}\n\nreturn [{ json: { responseType: 'text', message: finalMessage } }];"
       },
-      "id": "8dac0a7d-c8f1-4d37-8bb0-3b1ccece08cb",
+      "id": "55e0672f-fc6a-4d3c-aafe-828d65017b7a",
       "name": "Return Execute Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35856,
-        -2976
+        3728,
+        304
       ]
     },
     {
       "parameters": {
-        "jsCode": "const ai = $(\"Override Repeat Detection\").first().json;\nconst t = $(\"Execute Workflow Trigger\").first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst intent = (orgDoc.intents || []).find((i) => i.name === ai.intent);\nconst sectionName = ai.nextFieldName;\nconst mainIndex = (intent?.parameters || []).findIndex(\n  (p) => p.name === sectionName,\n);\nreturn [\n  {\n    json: {\n      userId: t.userId,\n      phoneNumber: t.phoneNumber,\n      intentName: ai.intent,\n      organizationIntentId: orgDoc._id,\n      parentOrganizationId: orgDoc.parentOrganizationId,\n      phase: \"repeat\",\n      currentMainIndex: mainIndex >= 0 ? mainIndex : 0,\n      sectionName: sectionName,\n      currentCycle: 1,\n      currentFieldIndex: 0,\n      completedItems: \"[]\",\n      currentItem: \"{}\",\n      collectedFields: JSON.stringify(ai.collectedData?.fields || {}),\n      generatedQuestions: \"\",\n      createdAt: new Date().toISOString(),\n    },\n  },\n];\n"
+        "jsCode": "const ai = $(\"Override Repeat Detection\").first().json;\nconst t = $(\"Execute Workflow Trigger\").first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst intent = (orgDoc.intents || []).find((i) => i.name === ai.intent);\nconst sectionName = ai.nextFieldName;\nconst mainIndex = (intent?.parameters || []).findIndex(\n  (p) => p.name === sectionName,\n);\nreturn [\n  {\n    json: {\n      userId: t.userId,\n      phoneNumber: t.phoneNumber,\n      intentName: ai.intent,\n      organizationIntentId: orgDoc._id,\n      parentOrganizationId: orgDoc.organizationId,\n      phase: \"repeat\",\n      currentMainIndex: mainIndex >= 0 ? mainIndex : 0,\n      sectionName: sectionName,\n      currentCycle: 1,\n      currentFieldIndex: 0,\n      completedItems: \"[]\",\n      currentItem: \"{}\",\n      collectedFields: JSON.stringify(ai.collectedData?.fields || {}),\n      generatedQuestions: \"\",\n      createdAt: new Date().toISOString(),\n    },\n  },\n];\n"
       },
-      "id": "54c10ea5-d09f-4e67-9d3f-8c7131f78bf0",
+      "id": "ae8ff9ba-9dba-42ce-aea3-fa081e8288be",
       "name": "Prepare Intent Session",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35056,
-        -2688
+        2976,
+        480
       ]
     },
     {
@@ -773,18 +742,18 @@
         "collection": "intent_sessions",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "8fe7fd12-81f0-4e3f-88f3-da05b0ff09ca",
+      "id": "34081533-e7fc-41c6-908b-be9b4932da01",
       "name": "Delete Old Intent Session",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        35280,
-        -2688
+        3216,
+        480
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -792,13 +761,13 @@
       "parameters": {
         "jsCode": "return [{ json: $('Prepare Intent Session').first().json }];"
       },
-      "id": "fca074b3-32fd-4b0e-b024-891e51beb5ff",
+      "id": "44523ab7-9104-4d5b-bf6e-6818aa3a6a0c",
       "name": "Reattach Session Data",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35504,
-        -2688
+        3424,
+        480
       ]
     },
     {
@@ -808,18 +777,18 @@
         "fields": "userId,phoneNumber,intentName,organizationIntentId,parentOrganizationId,phase,currentMainIndex,sectionName,currentCycle,currentFieldIndex,completedItems,currentItem,collectedFields,generatedQuestions,createdAt",
         "options": {}
       },
-      "id": "974e2f0a-6ae8-4ff4-b144-9adc0e6b12ad",
+      "id": "54131c37-1833-4032-b6ac-25b995e8a995",
       "name": "Create Intent Session",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        35728,
-        -2688
+        3632,
+        480
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -827,26 +796,26 @@
       "parameters": {
         "jsCode": "return [{ json: $('WF5 — Repeat Engine').first().json }];"
       },
-      "id": "8d8b3f92-7194-4317-958c-5ad4dbb5be9b",
+      "id": "ed0a37f6-eaab-4c75-aa35-d7e8d8b726f9",
       "name": "Return Repeat Entry",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        36432,
-        -2688
+        4272,
+        480
       ]
     },
     {
       "parameters": {
-        "jsCode": "const parsed = $('Override Repeat Detection').first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst phoneNumber = $('Execute Workflow Trigger').first().json.phoneNumber;\nconst nft = parsed.nextFieldType || 'text';\nconst nfn = parsed.nextFieldName || null;\n\nfunction textResp(msg) { return [{ json: { responseType: \"text\", message: msg } }]; }\nfunction interResp(msg, pl) { return [{ json: { responseType: \"interactive\", message: msg, interactivePayload: pl } }]; }\n\nif (nft === 'text' || !nfn) return textResp(parsed.message);\n\nconst intent = (orgDoc.intents||[]).find(i=>i.name===parsed.intent);\nconst param = intent?.parameters?.find(p=>p.name===nfn);\nif (!param) return textResp(parsed.message);\n\nif (nft === 'slot' && param.slotConfigId) {\n  const baseUrl = $('Call Config').first().json.BACKEND_BASE_URL;\n    const selectedDate = parsed.collectedData?.additionalInfo?.selectedDate;\n  const dateParam = selectedDate ? \"&selectedDate=\" + encodeURIComponent(selectedDate.replace('__date__','')) : \"\";\n  const slotUrl = baseUrl + \"/public/slotConfig/\" + param.slotConfigId + \"/availability?parentOrganizationId=\" + (orgDoc.parentOrganizationId || orgDoc._id || \"\") + dateParam;\n  return [{ json: { responseType: '__needs_api__', message: parsed.message, intent: parsed.intent, nextFieldName: nfn, nextFieldType: nft, optionsConfig: { url: slotUrl, method: 'GET', mapping: { id: 'id', title: 'title' } }, collectedData: parsed.collectedData } }];\n}\n\nif (!param.options && !param.optionsConfig) return textResp(parsed.message);\n\nif ((param.optionsSource||'static') === 'api' && param.optionsConfig) {\n  let apiUrl = param.optionsConfig.url;\n  if (apiUrl && apiUrl.startsWith('/')) {\n    const baseUrl = $('Call Config').first().json.BACKEND_BASE_URL;\n    param.optionsConfig.url = baseUrl + apiUrl;\n  }\n  return [{ json: { responseType: '__needs_api__', message: parsed.message, intent: parsed.intent, nextFieldName: nfn, nextFieldType: nft, optionsConfig: param.optionsConfig, collectedData: parsed.collectedData } }];\n}\n\nconst opts = (param.options||[]).map((o,i) => ({ id: typeof o==='string'?o:(o.id||String(i)), title: typeof o==='string'?o:(o.title||'') }));\nif (!opts.length) return textResp(parsed.message);\n\nif (nft === 'options' && opts.length <= 3) {\n  const btns = opts.map(o=>({type:\"reply\",reply:{id:o.id,title:o.title.substring(0,20)}}));\n  return interResp(parsed.message, {messaging_product:\"whatsapp\",to:phoneNumber,type:\"interactive\",interactive:{type:\"button\",body:{text:parsed.message},action:{buttons:btns}}});\n}\n\nconst PAGE_SIZE=9; const needsP=opts.length>10;\nconst rows = (needsP?opts.slice(0,PAGE_SIZE):opts).map(o=>({id:o.id,title:o.title.substring(0,24)}));\nif (needsP) rows.push({id:'__page__'+parsed.intent+'__'+nfn+'__2',title:'\\u25B6 More options'});\nreturn interResp(parsed.message, {messaging_product:\"whatsapp\",recipient_type:\"individual\",to:phoneNumber,type:\"interactive\",interactive:{type:\"list\",body:{text:parsed.message},action:{button:\"Select an option\",sections:[{rows}]}}});"
+        "jsCode": "const parsed = $('Override Repeat Detection').first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nconst phoneNumber = $('Execute Workflow Trigger').first().json.phoneNumber;\nconst nft = parsed.nextFieldType || 'text';\nconst nfn = parsed.nextFieldName || null;\n\nfunction textResp(msg) { return [{ json: { responseType: \"text\", message: msg } }]; }\nfunction interResp(msg, pl) { return [{ json: { responseType: \"interactive\", message: msg, interactivePayload: pl } }]; }\n\nif (nft === 'text' || !nfn) return textResp(parsed.message);\n\nconst intent = (orgDoc.intents||[]).find(i=>i.name===parsed.intent);\nconst param = intent?.parameters?.find(p=>p.name===nfn);\nif (!param) return textResp(parsed.message);\n\nif (nft === 'slot' && param.slotConfigId) {\n  const baseUrl = $('Call Config').first().json.BACKEND_BASE_URL;\n    const selectedDate = parsed.collectedData?.additionalInfo?.selectedDate;\n  const dateParam = selectedDate ? \"&selectedDate=\" + encodeURIComponent(selectedDate.replace('__date__','')) : \"\";\n  const slotUrl = baseUrl + \"/public/slotConfig/\" + param.slotConfigId + \"/availability?parentOrganizationId=\" + (orgDoc.organizationId || orgDoc._id || \"\") + dateParam;\n  return [{ json: { responseType: '__needs_api__', message: parsed.message, intent: parsed.intent, nextFieldName: nfn, nextFieldType: nft, optionsConfig: { url: slotUrl, method: 'GET', mapping: { id: 'id', title: 'title' } }, collectedData: parsed.collectedData } }];\n}\n\nif (!param.options && !param.optionsConfig) return textResp(parsed.message);\n\nif ((param.optionsSource||'static') === 'api' && param.optionsConfig) {\n  let apiUrl = param.optionsConfig.url;\n  if (apiUrl && apiUrl.startsWith('/')) {\n    const baseUrl = $('Call Config').first().json.BACKEND_BASE_URL;\n    param.optionsConfig.url = baseUrl + apiUrl;\n  }\n  return [{ json: { responseType: '__needs_api__', message: parsed.message, intent: parsed.intent, nextFieldName: nfn, nextFieldType: nft, optionsConfig: param.optionsConfig, collectedData: parsed.collectedData } }];\n}\n\nconst opts = (param.options||[]).map((o,i) => ({ id: typeof o==='string'?o:(o.id||String(i)), title: typeof o==='string'?o:(o.title||'') }));\nif (!opts.length) return textResp(parsed.message);\n\nif (nft === 'options' && opts.length <= 3) {\n  const btns = opts.map(o=>({type:\"reply\",reply:{id:o.id,title:o.title.substring(0,20)}}));\n  return interResp(parsed.message, {messaging_product:\"whatsapp\",to:phoneNumber,type:\"interactive\",interactive:{type:\"button\",body:{text:parsed.message},action:{buttons:btns}}});\n}\n\nconst PAGE_SIZE=9; const needsP=opts.length>10;\nconst rows = (needsP?opts.slice(0,PAGE_SIZE):opts).map(o=>({id:o.id,title:o.title.substring(0,24)}));\nif (needsP) rows.push({id:'__page__'+parsed.intent+'__'+nfn+'__2',title:'\\u25B6 More options'});\nreturn interResp(parsed.message, {messaging_product:\"whatsapp\",recipient_type:\"individual\",to:phoneNumber,type:\"interactive\",interactive:{type:\"list\",body:{text:parsed.message},action:{button:\"Select an option\",sections:[{rows}]}}});"
       },
-      "id": "c76e667b-48c5-4dee-9d74-12a6d68028b6",
+      "id": "7aab9959-461b-4bc2-8b53-3a1562aee17d",
       "name": "Build Ask Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34960,
-        -2416
+        2800,
+        1120
       ]
     },
     {
@@ -873,39 +842,39 @@
         },
         "options": {}
       },
-      "id": "b834f3b7-db53-46a2-be19-2e84bcb763d8",
+      "id": "7dcac001-b740-43c6-88f5-1a704d5ec1b9",
       "name": "Needs API?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        35184,
-        -2416
+        3056,
+        1120
       ]
     },
     {
       "parameters": {
         "jsCode": "return [{ json: $('Build Ask Response').first().json }];"
       },
-      "id": "039bc866-4eec-47e8-8b4a-f33c896dbba0",
+      "id": "a59ac88e-a4ee-40aa-9c76-f3da3b5db017",
       "name": "Return Ask Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35632,
-        -2320
+        3504,
+        1216
       ]
     },
     {
       "parameters": {
-        "jsCode": "const d=$input.first().json;const c=d.optionsConfig;const orgDoc=$('Resolve Org Intents').first().json;\nreturn [{json:{url:c.url,method:c.method||'GET',headers:c.headers||{},body:{...(c.body||{}),parentOrganizationId:orgDoc.parentOrganizationId},mapping:c.mapping||{id:'id',title:'title'},dataPath:c.dataPath||null,message:d.message,intent:d.intent,nextFieldName:d.nextFieldName}}];"
+        "jsCode": "const d=$input.first().json;const c=d.optionsConfig;const orgDoc=$('Resolve Org Intents').first().json;\nreturn [{json:{url:c.url,method:c.method||'GET',headers:c.headers||{},body:{...(c.body||{}),parentOrganizationId:orgDoc.organizationId},mapping:c.mapping||{id:'id',title:'title'},dataPath:c.dataPath||null,message:d.message,intent:d.intent,nextFieldName:d.nextFieldName}}];"
       },
-      "id": "f2d34b24-aff3-4881-9992-93a33da65559",
+      "id": "935bafa8-ebf8-408c-9dc2-7f5652a0e079",
       "name": "Prep API Req",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35408,
-        -2512
+        3280,
+        1024
       ]
     },
     {
@@ -919,13 +888,13 @@
         "jsonBody": "={{ JSON.stringify($json.body) }}",
         "options": {}
       },
-      "id": "650da72e-7907-422b-998a-0b6d98abf02f",
+      "id": "2f1d646c-39c7-4b66-bef9-9af53154aa20",
       "name": "Fetch API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        35632,
-        -2512
+        3504,
+        1024
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -938,26 +907,26 @@
       "parameters": {
         "jsCode": "const api=$input.first().json;const p=$('Prep API Req').first().json;\nconst ph=$('Execute Workflow Trigger').first().json.phoneNumber;\nif (api.sections && !p.dataPath) {\n  return [{json:{phoneNumber:ph,intentName:p.intent,fieldName:p.nextFieldName,options:JSON.stringify(api.sections),totalCount:api.sections.reduce((acc, s) => acc + (s.rows || []).length, 0),createdAt:new Date().toISOString(),message:p.message,resolvedSections:api.sections}}];\n}\nlet raw=api;if(p.dataPath){for(const k of p.dataPath.split('.'))raw=raw?.[k];}\nif(!Array.isArray(raw))raw=[];\nconst opts=raw.map(i=>({id:String(i[p.mapping.id]||''),title:String(i[p.mapping.title]||'')}));\nreturn [{json:{phoneNumber:ph,intentName:p.intent,fieldName:p.nextFieldName,options:JSON.stringify(opts),totalCount:opts.length,createdAt:new Date().toISOString(),message:p.message,resolvedOptions:opts}}];"
       },
-      "id": "7ce39add-1eea-4cae-b109-fad521e7dd3a",
+      "id": "b8c08611-6ec8-4dfb-bc16-600b9b95bf17",
       "name": "Map & Prep Cache",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35856,
-        -2512
+        3728,
+        1024
       ]
     },
     {
       "parameters": {
         "jsCode": "const d=$input.first().json;return [{json:{phoneNumber:d.phoneNumber,intentName:d.intentName,fieldName:d.fieldName,options:d.options,totalCount:d.totalCount,createdAt:d.createdAt}}];"
       },
-      "id": "8d3c929e-55ce-4b7a-b3cd-bd55f8571f70",
+      "id": "a2857cfc-8d4f-401d-ab3d-9103fe193917",
       "name": "Extract Cache Fields",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        36080,
-        -2512
+        3952,
+        1024
       ]
     },
     {
@@ -967,18 +936,18 @@
         "fields": "phoneNumber,intentName,fieldName,options,totalCount,createdAt",
         "options": {}
       },
-      "id": "1946ea47-b18e-4b79-8132-8f06307381f3",
+      "id": "272dbfcd-902e-4e1d-be15-9fdcc78e98a9",
       "name": "Save Cache",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        36336,
-        -2512
+        4208,
+        1024
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -986,35 +955,35 @@
       "parameters": {
         "jsCode": "const d=$('Map & Prep Cache').first().json;\nconst ph=d.phoneNumber;const p=$('Prep API Req').first().json;\n\nfunction paginateSections(sections, page, intentName, fieldName) {\n  const PAGE_SIZE = 8;\n  const flatRows = [];\n  for (const sec of sections) {\n    for (const row of sec.rows) {\n      flatRows.push({\n        sectionTitle: sec.title,\n        rowId: row.id,\n        rowTitle: row.title\n      });\n    }\n  }\n  const totalPages = Math.ceil(flatRows.length / PAGE_SIZE);\n  const startIdx = (page - 1) * PAGE_SIZE;\n  const endIdx = Math.min(startIdx + PAGE_SIZE, flatRows.length);\n  const pageRows = flatRows.slice(startIdx, endIdx);\n  const paginatedSections = [];\n  const sectionMap = {};\n  for (const item of pageRows) {\n    if (!sectionMap[item.sectionTitle]) {\n      sectionMap[item.sectionTitle] = { title: item.sectionTitle, rows: [] };\n      paginatedSections.push(sectionMap[item.sectionTitle]);\n    }\n    sectionMap[item.sectionTitle].rows.push({ id: item.rowId, title: item.rowTitle });\n  }\n  const navigationRows = [];\n  if (page > 1) {\n    navigationRows.push({ id: '__page__' + intentName + '__' + fieldName + '__' + (page - 1), title: '◀ Previous dates' });\n  }\n  if (page < totalPages) {\n    navigationRows.push({ id: '__page__' + intentName + '__' + fieldName + '__' + (page + 1), title: 'More dates & times' });\n  }\n  if (navigationRows.length > 0) {\n    paginatedSections.push({ title: 'Other dates', rows: navigationRows });\n  }\n  return paginatedSections;\n}\n\nif (d.resolvedSections) {\n  const sections = d.resolvedSections;\n  const totalRows = sections.reduce((acc, s) => acc + (s.rows || []).length, 0);\n  const paginated = totalRows <= 10 ? sections : paginateSections(sections, 1, p.intent, p.nextFieldName);\n  return [{json:{responseType:\"interactive\",message:d.message,interactivePayload:{messaging_product:\"whatsapp\",recipient_type:\"individual\",to:ph,type:\"interactive\",interactive:{type:\"list\",body:{text:d.message},action:{button:\"Select an option\",sections:paginated}}}}}];\n}\nconst opts=d.resolvedOptions||[];\nif(!opts.length)return [{json:{responseType:\"text\",message:d.message}}];\nconst PS=9;const needsP=opts.length>10;\nconst rows=(needsP?opts.slice(0,PS):opts).map(o=>({id:o.id,title:o.title.substring(0,24)}));\nif(needsP)rows.push({id:'__page__'+p.intent+'__'+p.nextFieldName+'__2',title:'\\u25B6 More options'});\nreturn [{json:{responseType:\"interactive\",message:d.message,interactivePayload:{messaging_product:\"whatsapp\",recipient_type:\"individual\",to:ph,type:\"interactive\",interactive:{type:\"list\",body:{text:d.message},action:{button:\"Select an option\",sections:[{rows}]}}}}}];"
       },
-      "id": "ed09c5f1-d33e-47b1-b53b-2834e708c97b",
+      "id": "e0ce4047-2991-4411-b1de-c8c9d063596a",
       "name": "Build API Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        36560,
-        -2512
+        4432,
+        1024
       ]
     },
     {
       "parameters": {
         "jsCode": "return [{ json: $('Build API Response').first().json }];"
       },
-      "id": "e4619ec9-6e8d-42f2-852e-739449108c53",
+      "id": "04ae7147-47bb-4533-9bdd-12af0bb242a5",
       "name": "Return API Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        37008,
-        -2512
+        4880,
+        1024
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "cPlMPOYKAoXVgMOl",
+          "value": "1FfIpcjfIYXJGVJw",
           "mode": "id",
-          "cachedResultUrl": "/workflow/cPlMPOYKAoXVgMOl"
+          "cachedResultUrl": "/workflow/1FfIpcjfIYXJGVJw"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -1117,22 +1086,22 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "13249935-6308-4d86-a24c-c06162213d41",
+      "id": "6ebc8ecf-25ec-4756-8c01-ae2fdc7166cc",
       "name": "Log Token",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        35408,
-        -2320
+        3280,
+        1216
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "cPlMPOYKAoXVgMOl",
+          "value": "1FfIpcjfIYXJGVJw",
           "mode": "id",
-          "cachedResultUrl": "/workflow/cPlMPOYKAoXVgMOl"
+          "cachedResultUrl": "/workflow/1FfIpcjfIYXJGVJw"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -1235,22 +1204,22 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "e0a50e2d-9b5a-4ac2-9182-1f9675893307",
+      "id": "a0d78156-276a-443e-b7ac-02b872a0b19d",
       "name": "Log  Token",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        36784,
-        -2512
+        4656,
+        1024
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "cPlMPOYKAoXVgMOl",
+          "value": "1FfIpcjfIYXJGVJw",
           "mode": "id",
-          "cachedResultUrl": "/workflow/cPlMPOYKAoXVgMOl"
+          "cachedResultUrl": "/workflow/1FfIpcjfIYXJGVJw"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -1353,33 +1322,33 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "6e12f388-5352-498d-87d8-4338a443c90f",
+      "id": "71d007b4-f1a6-4234-accb-3f93ab66a08a",
       "name": "Log Token3",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        36176,
-        -2688
+        4032,
+        480
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "cWs9m9UCqdrlsXjP",
+          "value": "lrmDyCAsfh9YUVdo",
           "mode": "id",
-          "cachedResultUrl": "/workflow/cWs9m9UCqdrlsXjP"
+          "cachedResultUrl": "/workflow/lrmDyCAsfh9YUVdo"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "phoneNumber": "={{ $('Execute Workflow Trigger').first().json.phoneNumber }}",
             "messageSource": "entering_repeat",
-            "userInput": "",
             "organizationId": "={{ $('Resolve Org Intents').first().json._id }}",
-            "parentOrganizationId": "={{ $('Resolve Org Intents').first().json.parentOrganizationId }}",
+            "parentOrganizationId": "={{ $('Resolve Org Intents').first().json.organizationId }}",
             "userId": "={{ $('Execute Workflow Trigger').first().json.userId }}"
           },
+          "matchingColumns": [],
           "schema": [
             {
               "id": "phoneNumber",
@@ -1435,30 +1404,32 @@
               "type": "string",
               "canBeUsedToMatch": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
         "options": {}
       },
-      "id": "6ed40732-1870-424b-976f-aa7a6050461d",
+      "id": "d60d4214-3f43-4bdd-9dc0-bf7038f3c875",
       "name": "WF5 — Repeat Engine",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        35952,
-        -2688
+        3824,
+        480
       ]
     },
     {
       "parameters": {
-        "jsCode": "const orgDoc = $('Find Organization and intents').first().json;\nconst rawPhone = $('Execute Workflow Trigger').first().json.phoneNumber || \"\";\n\n// Consider it an auth intent if it has a formId AND EITHER a fieldName OR a numberField\nconst authIntents = (orgDoc.intents || []).filter(i => i.auth && i.auth.formId && (i.auth.fieldName || i.auth.numberField));\n\nif (authIntents.length === 0) {\n  return [{ json: { ...orgDoc, needsAuthFilter: false } }];\n}\n\n// Strip non-digits and get last 10\nconst cleanPhone = String(rawPhone).replace(/\\D/g, '');\nconst baseNum = cleanPhone.length > 10 ? cleanPhone.slice(-10) : cleanPhone;\n\nconst camelCase = (str) => {\n  if (!str) return '';\n  return str.replace(/(?:^\\w|[A-Z]|\\b\\w)/g, (word, index) => {\n    return index === 0 ? word.toLowerCase() : word.toUpperCase();\n  }).replace(/\\s+/g, '');\n};\n\nconst orConditions = authIntents.map(i => {\n  const f1 = i.auth.fieldName || i.auth.numberField;\n  const f2 = camelCase(f1);\n  \n  // Use \"contains\" instead of \"ends with\" to be safe against trailing whitespace\n  const regexQuery = { \"$regex\": baseNum, \"$options\": \"i\" };\n  \n  const fieldOrs = [\n    { [f1]: regexQuery },\n    { [f1 + \".value\"]: regexQuery }\n  ];\n  \n  if (f1 !== f2) {\n    fieldOrs.push({ [f2]: regexQuery }, { [f2 + \".value\"]: regexQuery });\n  }\n  \n  return {\n    \"formid\": i.auth.formId,\n    \"$or\": fieldOrs\n  };\n});\n\nconst query = { \"$or\": orConditions };\nreturn [{ json: { ...orgDoc, needsAuthFilter: true, authQuery: query } }];"
+        "jsCode": "const orgDoc = $('Find Organization and intents').first().json;\nconst rawPhone = $('Execute Workflow Trigger').first().json.phoneNumber || \"\";\n\n// Consider it an auth intent if it has a formId AND either a phone field or a name field\nconst authIntents = (orgDoc.intents || []).filter(\n  i => i.requireAuthentication\n);\nconsole.log(\"authIntents\", authIntents)\n\nif (authIntents.length === 0) {\n  return [{ json: { ...orgDoc, needsAuthFilter: false } }];\n}\n\n// Strip non-digits and get last 10 digits\nconst cleanPhone = String(rawPhone).replace(/\\D/g, '');\nconst baseNum = cleanPhone.length > 10 ? cleanPhone.slice(-10) : cleanPhone;\n\nconst camelCase = (str) => {\n  if (!str) return '';\n  return str\n    .replace(/(?:^\\w|[A-Z]|\\b\\w)/g, (word, index) =>\n      index === 0 ? word.toLowerCase() : word.toUpperCase()\n    )\n    .replace(/\\s+/g, '');\n};\n\nconst orConditions = authIntents.map(i => {\n  const f1 = orgDoc.authPhoneField || orgDoc.authNameField;\n  const f2 = camelCase(f1);\n\n  const regexQuery = {\n    \"$regex\": baseNum,\n    \"$options\": \"i\"\n  };\n\n  const fieldOrs = [\n    { [f1]: regexQuery },\n    { [f1 + \".value\"]: regexQuery }\n  ];\n\n  if (f1 !== f2) {\n    fieldOrs.push(\n      { [f2]: regexQuery },\n      { [f2 + \".value\"]: regexQuery }\n    );\n  }\n\n  return {\n    formid:orgDoc.authFormId,\n    $or: fieldOrs\n  };\n});\n\nconst query = {\n  $or: orConditions\n};\n\nreturn [{\n  json: {\n    ...orgDoc,\n    needsAuthFilter: true,\n    authQuery: query\n  }\n}];"
       },
-      "id": "5551f213-0b24-461f-bb9c-cb09b65610be",
+      "id": "4899c443-cf82-4fea-8fb0-c51f77be301e",
       "name": "Build Auth Filter Query",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        31520,
-        -3168
+        -608,
+        112
       ]
     },
     {
@@ -1486,13 +1457,13 @@
         },
         "options": {}
       },
-      "id": "46866571-2658-4119-8988-f3da8cda180e",
+      "id": "d0f5cb61-c4ba-4596-afb5-f286ee86b9ef",
       "name": "Needs Auth Filter?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        31744,
-        -3168
+        -384,
+        112
       ]
     },
     {
@@ -1501,19 +1472,19 @@
         "options": {},
         "query": "={{ JSON.stringify($json.authQuery) }}"
       },
-      "id": "1986e76f-ac88-46e9-a044-c0beb5400b8e",
+      "id": "33b99592-b75f-4deb-af81-7fa7bb36bbaa",
       "name": "Fetch Authorized Forms",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        31920,
-        -3440
+        -208,
+        -160
       ],
       "alwaysOutputData": true,
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "chat-bot-prod"
+          "id": "aX4C7RRQTBjcpgNp",
+          "name": "ddf-dev"
         }
       }
     },
@@ -1521,13 +1492,13 @@
       "parameters": {
         "jsCode": "// Deep clone to prevent mutating original cached data\nconst orgDoc = JSON.parse(JSON.stringify($('Find Organization and intents').first().json));\n\nconst needs = $('Build Auth Filter Query').first().json.needsAuthFilter;\nlet authorizedFormIds = [];\n\nif (needs) {\n  // If needs is true, this node was reached via 'Fetch Authorized Forms', \n  // meaning $input contains the DDF values returned by the database.\n  const ddfValues = $input.all().map(item => item.json);\n  authorizedFormIds = ddfValues.map(doc => doc.formid).filter(id => id);\n}\n\nconst filteredIntents = (orgDoc.intents || []).filter(i => {\n  // Disabled intents (isActive === false, set via the Intent Builder toggle)\n  // are invisible to the chatbot entirely — filtered here so every downstream\n  // consumer (welcome buttons, the LLM's available-intents list, execution\n  // lookup) automatically respects it without separate changes.\n  if (i.isActive === false) return false;\n  if (!i.auth || !i.auth.formId) return true;\n  return authorizedFormIds.includes(i.auth.formId);\n});\n\norgDoc.intents = filteredIntents;\nreturn [{ json: orgDoc }];"
       },
-      "id": "3c3f0024-af05-4ca5-9947-fcc233f5da84",
+      "id": "b9eaecb6-1b40-4f17-9acf-f25e7c0491f7",
       "name": "Resolve Org Intents",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32112,
-        -3184
+        -16,
+        96
       ]
     },
     {
@@ -1536,18 +1507,18 @@
         "collection": "options_cache",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "273d7e60-5416-4055-b307-42b0de36d4bd",
+      "id": "56e2d601-fbd4-4fc9-9f18-85d4b97605d3",
       "name": "Cleanup Cache on Reset",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        33504,
-        -2944
+        1376,
+        336
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -1557,18 +1528,18 @@
         "collection": "intent_sessions",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "e4ec59aa-d533-49f0-ae23-48e85a27b6ba",
+      "id": "11157783-b074-4180-b101-e6dd68b25bdb",
       "name": "Cleanup Sessions on Reset",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        33712,
-        -2944
+        1584,
+        336
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -1576,13 +1547,13 @@
       "parameters": {
         "jsCode": "const orgData = $('Resolve Org Intents').first()?.json || {};\nconst phoneNumber = $('Execute Workflow Trigger').first()?.json?.phoneNumber || '';\nconst cleanPhone = String(phoneNumber).replace(/\\D/g, '');\nconst baseNum = cleanPhone.length > 10 ? cleanPhone.slice(-10) : cleanPhone;\n\nconst canLookup = !!(orgData.authFormId && orgData.authPhoneField && orgData.authNameField && baseNum);\n\n// _id: null is an always-empty query — used when the lookup isn't configured,\n// so the following Mongo node still runs (with alwaysOutputData) but finds nothing.\nlet query = { _id: null };\nif (canLookup) {\n  const regexQuery = { $regex: baseNum, $options: 'i' };\n  query = {\n    formid: orgData.authFormId,\n    $or: [\n      { [orgData.authPhoneField]: regexQuery },\n      { [orgData.authPhoneField + '.value']: regexQuery }\n    ]\n  };\n}\n\nreturn [{ json: { query } }];"
       },
-      "id": "e1f89183-fc97-4c8e-98c0-aa2d325defa9",
+      "id": "0b6ec899-8ac7-40f2-9dd5-bd443d91a0cc",
       "name": "Build Name Lookup Query",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32336,
-        -3184
+        208,
+        96
       ]
     },
     {
@@ -1591,19 +1562,19 @@
         "options": {},
         "query": "={{ JSON.stringify($json.query) }}"
       },
-      "id": "3bbd0462-7069-43c3-8e92-094871fb0fbf",
+      "id": "bb4146b0-e006-422f-98a8-af7c70325d6e",
       "name": "Fetch Auth Name Record",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        32544,
-        -3184
+        416,
+        96
       ],
       "alwaysOutputData": true,
       "credentials": {
         "mongoDb": {
-          "id": "TZCglPW8Q99ExFzu",
-          "name": "DDF-PROD"
+          "id": "aX4C7RRQTBjcpgNp",
+          "name": "ddf-dev"
         }
       }
     },
@@ -1611,22 +1582,22 @@
       "parameters": {
         "jsCode": "const orgData = $('Resolve Org Intents').first()?.json || {};\nconst authRecord = $input.first()?.json || {};\n\n// Only gate access if an Auth Form + Phone Number Field are actually\n// configured. Otherwise every phone number is authorized (unchanged\n// behavior for orgs that never set this up).\nconst requiresAuth = !!(orgData.authFormId && orgData.authPhoneField);\nconst isAuthorized = !requiresAuth || !!(authRecord && authRecord._id);\n\nreturn [{ json: { ...orgData, isAuthorized } }];"
       },
-      "id": "bd553d40-0875-414a-a125-faed31c1ed24",
+      "id": "f6d4e4f7-fd6f-4ce2-af4c-82dd863791bb",
       "name": "Check Authorization",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32720,
-        -3184
+        656,
+        96
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "Gw1Jjb0yGermneDS",
+          "value": "NWbX45mcnzRVIKy1",
           "mode": "id",
-          "cachedResultUrl": "/workflow/Gw1Jjb0yGermneDS"
+          "cachedResultUrl": "/workflow/NWbX45mcnzRVIKy1"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -1640,13 +1611,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "10f2f163-65cc-4811-9c09-10e12a726966",
+      "id": "6d7fa555-6fe5-4dfc-b6e8-8d583aaa9b2d",
       "name": "Call Config",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        31104,
-        -3168
+        -1024,
+        112
       ]
     },
     {
@@ -1674,26 +1645,26 @@
         },
         "options": {}
       },
-      "id": "75a9992d-c077-4f22-938f-08175d6eacf5",
+      "id": "966995b6-4cb9-48a5-9d36-38bfc487462a",
       "name": "Has Intent For Session?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        34960,
-        -2624
+        2832,
+        656
       ]
     },
     {
       "parameters": {
-        "jsCode": "const ai = $(\"Override Repeat Detection\").first().json;\nconst t = $(\"Execute Workflow Trigger\").first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nreturn [\n  {\n    json: {\n      userId: t.userId,\n      phoneNumber: t.phoneNumber,\n      intentName: ai.intent,\n      organizationIntentId: orgDoc._id,\n      parentOrganizationId: orgDoc.parentOrganizationId,\n      phase: \"collecting\",\n      currentMainIndex: 0,\n      sectionName: \"\",\n      currentCycle: 1,\n      currentFieldIndex: 0,\n      completedItems: \"[]\",\n      currentItem: \"{}\",\n      collectedFields: JSON.stringify(ai.collectedData?.fields || {}),\n      generatedQuestions: \"\",\n      createdAt: new Date().toISOString(),\n    },\n  },\n];"
+        "jsCode": "const ai = $(\"Override Repeat Detection\").first().json;\nconst t = $(\"Execute Workflow Trigger\").first().json;\nconst orgDoc = $('Resolve Org Intents').first().json;\nreturn [\n  {\n    json: {\n      userId: t.userId,\n      phoneNumber: t.phoneNumber,\n      intentName: ai.intent,\n      organizationIntentId: orgDoc._id,\n      parentOrganizationId: orgDoc.organizationId,\n      phase: \"collecting\",\n      currentMainIndex: 0,\n      sectionName: \"\",\n      currentCycle: 1,\n      currentFieldIndex: 0,\n      completedItems: \"[]\",\n      currentItem: \"{}\",\n      collectedFields: JSON.stringify(ai.collectedData?.fields || {}),\n      generatedQuestions: \"\",\n      createdAt: new Date().toISOString(),\n    },\n  },\n];"
       },
-      "id": "691705cf-0383-494e-8bf3-ba79c1a9313d",
+      "id": "1ecc7c3b-0d7c-4c7b-ac62-872af4c48f58",
       "name": "Prepare Ask Session",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35184,
-        -2704
+        3136,
+        672
       ]
     },
     {
@@ -1702,18 +1673,18 @@
         "collection": "intent_sessions",
         "query": "={{ JSON.stringify({ phoneNumber: $('Execute Workflow Trigger').first().json.phoneNumber }) }}"
       },
-      "id": "df50ff67-49c9-4a89-be27-9b977a56b961",
+      "id": "82ac3b16-5936-47fe-acb4-bdd112594f56",
       "name": "Delete Old Ask Session",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        35408,
-        -2704
+        3408,
+        656
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
@@ -1721,13 +1692,13 @@
       "parameters": {
         "jsCode": "return [{ json: $('Prepare Ask Session').first().json }];"
       },
-      "id": "25f2d207-33c2-481f-babb-55a29cb80739",
+      "id": "cc24ffed-d7a8-4686-8bab-8f52cc7bca15",
       "name": "Reattach Ask Session Data",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35632,
-        -2704
+        3664,
+        656
       ]
     },
     {
@@ -1737,102 +1708,68 @@
         "fields": "userId,phoneNumber,intentName,organizationIntentId,parentOrganizationId,phase,currentMainIndex,sectionName,currentCycle,currentFieldIndex,completedItems,currentItem,collectedFields,generatedQuestions,createdAt",
         "options": {}
       },
-      "id": "efebb478-cc57-42ae-94b8-5ab3ab93731f",
+      "id": "3e336320-3e63-4c9c-ae30-04de0536a4f4",
       "name": "Create Ask Session",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        35856,
-        -2704
+        3888,
+        656
       ],
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "idvQwFIuw5BIOf5c",
+          "name": "ddf-chat-bot"
         }
       }
     },
     {
       "parameters": {
-        "operation": "delete",
-        "collection": "n8n_chat_histories",
-        "query": "={{ JSON.stringify({ sessionId: $('Execute Workflow Trigger').first().json.userId }) }}"
+        "operation": "aggregate",
+        "collection": "integrations",
+        "query": "={{ (() => { const phone = '+' + $('Execute Workflow Trigger').first().json.display_phone_number; return JSON.stringify([ { $match: { 'authData.displayPhoneNumber': phone, auth_token: { $ne: null }, isActive: true } }, { $lookup: { from: 'agents', localField: '_id', foreignField: 'integrationId', as: 'agent' } }, { $unwind: '$agent' }, { $match: { 'agent.isActive': true } }, { $lookup: { from: 'organization_intents', localField: 'agent._id', foreignField: 'agentId', as: 'orgIntent' } }, { $unwind: '$orgIntent' }, { $match: { 'orgIntent.businessPhoneNumber': phone } }, { $replaceRoot: { newRoot: '$orgIntent' } } ]); })() }}"
       },
-      "id": "c9e033c1-13ce-408b-a1e7-a52188ddc9c8",
-      "name": "Cleanup Chat Memory on Welcome",
+      "id": "fbe20977-25a9-44c7-bb04-ad80bb30d7eb",
+      "name": "Find Organization and intents",
       "type": "n8n-nodes-base.mongoDb",
       "typeVersion": 1.2,
       "position": [
-        34992,
-        -3328
+        -832,
+        112
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "delete",
-        "collection": "n8n_chat_histories",
-        "query": "={{ JSON.stringify({ sessionId: $('Execute Workflow Trigger').first().json.userId }) }}"
-      },
-      "id": "0e1e886a-1f51-48c6-a786-fc1243a0d2d6",
-      "name": "Cleanup Chat Memory",
-      "type": "n8n-nodes-base.mongoDb",
-      "typeVersion": 1.2,
-      "position": [
-        35296,
-        -3104
-      ],
-      "credentials": {
-        "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "delete",
-        "collection": "n8n_chat_histories",
-        "query": "={{ JSON.stringify({ sessionId: $('Execute Workflow Trigger').first().json.userId }) }}"
-      },
-      "id": "b831dbcb-3127-4c11-a1d8-4f9b01d7237f",
-      "name": "Cleanup Chat Memory on Reset",
-      "type": "n8n-nodes-base.mongoDb",
-      "typeVersion": 1.2,
-      "position": [
-        33824,
-        -3072
-      ],
-      "credentials": {
-        "mongoDb": {
-          "id": "QinkzqpoUrJYXZ4u",
-          "name": "ddf-chat-bot-prod"
+          "id": "aX4C7RRQTBjcpgNp",
+          "name": "ddf-dev"
         }
       }
     }
   ],
+  "pinData": {
+    "Execute Workflow Trigger": [
+      {
+        "json": {
+          "userInput": "Test address 133",
+          "phoneNumber": "919633464068",
+          "messageSource": "text",
+          "userId": "919633464068",
+          "userName": "Arya",
+          "sessionId": "",
+          "display_phone_number": "917907369295"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
   "connections": {
     "Execute Workflow Trigger": {
       "main": [
         [
           {
             "node": "Call Config",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Find Organization and intents": {
-      "main": [
-        [
-          {
-            "node": "Build Auth Filter Query",
             "type": "main",
             "index": 0
           }
@@ -1952,7 +1889,7 @@
       "main": [
         [
           {
-            "node": "Cleanup Chat Memory on Welcome",
+            "node": "Prepare Welcome Payload",
             "type": "main",
             "index": 0
           }
@@ -2087,7 +2024,7 @@
       "main": [
         [
           {
-            "node": "Cleanup Chat Memory",
+            "node": "Prepare Webhook Payload",
             "type": "main",
             "index": 0
           }
@@ -2365,7 +2302,7 @@
       "main": [
         [
           {
-            "node": "Cleanup Chat Memory on Reset",
+            "node": "Build Welcome Check Prompt",
             "type": "main",
             "index": 0
           }
@@ -2478,33 +2415,11 @@
         ]
       ]
     },
-    "Cleanup Chat Memory on Welcome": {
+    "Find Organization and intents": {
       "main": [
         [
           {
-            "node": "Prepare Welcome Payload",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Cleanup Chat Memory": {
-      "main": [
-        [
-          {
-            "node": "Prepare Webhook Payload",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Cleanup Chat Memory on Reset": {
-      "main": [
-        [
-          {
-            "node": "Build Welcome Check Prompt",
+            "node": "Build Auth Filter Query",
             "type": "main",
             "index": 0
           }
@@ -2512,9 +2427,17 @@
       ]
     }
   },
-  "pinData": {},
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b957b962-d393-49f0-9afd-c60424a8f764",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "96f10b425b1561bd57e5c02b65a77db5d56e1653285455cd28a3571ec454bd10"
-  }
+  },
+  "nodeGroups": [],
+  "id": "O3bfzgJHd0sjNt6z",
+  "tags": []
 }
